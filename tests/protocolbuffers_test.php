@@ -157,6 +157,10 @@ class VarintProtobufTest extends ProtobufTestCase {
 	}
 
 	function testDecodeVarintGMP() {
+		if (!function_exists('gmp_init')) {
+			$this->markTestSkipped('gmp extension is not available');
+		}
+
 		foreach ($this->tests as $i => $enc) {
 			if ($i < 0) {
 				continue;
@@ -241,6 +245,10 @@ class VarintProtobufTest extends ProtobufTestCase {
 	}
 
 	function testEncodeVarintGMP() {
+		if (!function_exists('gmp_init')) {
+			$this->markTestSkipped('gmp extension is not available');
+		}
+
 		foreach ($this->tests as $i => $enc) {
 			if ($i < 0) {
 				continue;

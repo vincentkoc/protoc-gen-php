@@ -1,5 +1,10 @@
 <?php
 
+if (!class_exists('PHPUnit_Framework_Constraint') && class_exists('PHPUnit\Framework\Constraint\Constraint')) {
+	class_alias('PHPUnit\Framework\Constraint\Constraint', 'PHPUnit_Framework_Constraint');
+	class_alias('PHPUnit\Framework\TestCase', 'PHPUnit_Framework_TestCase');
+}
+
 function stringToStream($str) {
 	// TODO Consider replacing with ProtobufIO::toStream
 	$fp = fopen('php://temp', 'w+b');
@@ -64,10 +69,13 @@ class IsBinaryEqual extends PHPUnit_Framework_Constraint {
 	protected $value;
 
 	public function __construct($value) {
-		parent::__construct();
+		$parent = get_parent_class($this);
+		if ($parent !== false && method_exists($parent, '__construct')) {
+			parent::__construct();
+		}
 
 		if (!is_string($value)) {
-            throw PHPUnit_Util_InvalidArgumentHelper::factory(1, 'string');
+			throw new InvalidArgumentException('Argument 1 must be a string');
         }
 
         $this->value = $value;
@@ -83,28 +91,16 @@ class IsBinaryEqual extends PHPUnit_Framework_Constraint {
 		return $result;
 	}
 
-	/**
-	 *  @return bool
-	 *  @throws PHPUnit_Framework_ExpectationFailedException
-	 */
-    public function evaluate($other, $description = '', $returnResult = false) {
-			
-		if ($this->value === $other) {
-			return true;
-		}
-
-		if ($returnResult) {
-            return false;
-        }
-
-        throw new PHPUnit_Framework_ExpectationFailedException(
-            $description . "\n" . 
-                "Expected: len:" . strlen($this->value) . " " . self::toHexString($this->value) . "\n" .
-                "  Actual: len:" . strlen($this->value) . " " . self::toHexString($other)
-        );
+	protected function matches($other): bool {
+		return $this->value === $other;
 	}
 
-	public function toString() {
+	protected function additionalFailureDescription($other): string {
+		return "Expected: len:" . strlen($this->value) . " " . self::toHexString($this->value) . "\n" .
+			"  Actual: len:" . strlen($other) . " " . self::toHexString($other);
+	}
+
+	public function toString(): string {
 		return 'is equal to <text>';
 	}
 }
@@ -113,12 +109,12 @@ abstract class ProtobufTestCase extends PHPUnit_Framework_TestCase {
 
 	protected $fp;
 
-	public function setUp() {
+	public function setUp(): void {
 		$this->fp = fopen('php://memory', 'r+b');
 		$this->assertTrue($this->fp !== false, 'Unable to open stream');
     }
 
-	public function tearDown() {
+	public function tearDown(): void {
 		fclose($this->fp);
     }
 

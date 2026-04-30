@@ -1,6 +1,6 @@
 {
 	"require-dev": {
-        "phpunit/phpunit": "4.8.28",
+        "phpunit/phpunit": "8.5.52",
         "devster/ubench": "1.2.0"
     }
 }
